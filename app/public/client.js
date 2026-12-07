@@ -67,7 +67,7 @@ function tick(){
  $("time").classList.toggle("low",run.active&&left<=10000);
  $("progress").style.width=Math.max(0,left/RUN_MS*100)+"%";
  $("run-levels").textContent=run.levels;
- $("progress-text").textContent=run.active?(run.start?"Noch "+clockText(left)+" · "+run.levels+(run.levels===1?" Level":" Levels")+" geschafft":"Gleich geht's los …"):run.over?"Zeit um · "+run.levels+(run.levels===1?" Level":" Levels")+" geschafft":"1:30 Minuten. So viele Levels wie möglich.";
+ $("progress-text").textContent=run.active?(run.start?"Noch "+clockText(left)+" · "+run.levels+" Level"+" geschafft":"Gleich geht's los …"):run.over?"Zeit um · "+run.levels+" Level"+" geschafft":"1:30 Minuten. So viele Levels wie möglich.";
  if(run.active&&run.start&&left<=0)return endRun();
  if(run.active)clockTimer=setTimeout(tick,100);
 }
@@ -92,13 +92,13 @@ function endRun(){
  showResult(result,newBest);
 }
 function showResult(r,newBest){
- $("win-title").innerHTML=r.levels===0?"Knapp<br>verpasst!":r.levels+(r.levels===1?" Level":" Levels")+"<br>geschafft!";
- $("win-description").textContent=r.levels===0?"Noch kein Level in 1:30 Minuten. Versuch's gleich nochmal!":newBest?"Neuer persönlicher Rekord!":best?"Dein Rekord: "+best.levels+(best.levels===1?" Level":" Levels")+".":"";
+ $("win-title").innerHTML=r.levels===0?"Knapp<br>verpasst!":r.levels+" Level"+"<br>geschafft!";
+ $("win-description").textContent=r.levels===0?"Noch kein Level in 1:30 Minuten. Versuch's gleich nochmal!":newBest?"Neuer persönlicher Rekord!":best?"Dein Rekord: "+best.levels+" Level"+".":"";
  $("result-levels").textContent=r.levels;$("result-moves").textContent=r.moves;$("result-hints").textContent=r.hints;
  $("win-board").hidden=!lastRun;$("share-status").textContent="";$("share-fallback").hidden=true;
  showDialog("win-dialog");
 }
-function updateRecord(){$("record").textContent=best?best.levels+(best.levels===1?" Level":" Levels"):"–";}
+function updateRecord(){$("record").textContent=best?best.levels+" Level":"–";}
 updateRecord();
 
 // ── Verbindung zum Spielraum ─────────────────────────────────────────────
@@ -167,7 +167,7 @@ $("power").onclick=()=>run.active?action({type:"check"}):startRun();$("undo").on
 $("restart").onclick=()=>{if(canPlay())requestLevel({level:view.level,seed:view.seed,mode:view.mode});};
 $("next").onclick=startRun;
 $("share").onclick=async()=>{const r=lastRun||{levels:run.levels},u=new URL(location.pathname.replace(/[^/]*$/,""),location.origin);
- const text="Ich habe bei Gattlen Flow "+r.levels+(r.levels===1?" Level":" Levels")+" in 1:30 Minuten geschafft. Schaffst du mehr?";
+ const text="Ich habe bei Gattlen Flow "+r.levels+" Level"+" in 1:30 Minuten geschafft. Schaffst du mehr?";
  try{if(navigator.share){await navigator.share({title:"Gattlen Flow",text,url:u.href});$("share-status").textContent="Geteilt.";}else{await navigator.clipboard.writeText(text+" "+u.href);$("share-status").textContent="Text und Link kopiert. Jetzt an deine Freunde schicken."}}catch(e){if(e.name==="AbortError")return;const input=$("share-fallback");input.hidden=false;input.value=u.href;input.select();$("share-status").textContent="Hier kannst du den Link kopieren.";}};
 document.addEventListener("keydown",e=>{if(e.code==="Escape")return;if(e.code==="KeyH"&&!document.querySelector("dialog[open]"))showDialog("help-dialog");});
 if(params.get("debug")==="1"){const el=$("debug");el.hidden=false;let last=performance.now(),count=0;function frame(now){count++;if(now-last>=1000){el.textContent="FPS "+Math.round(count*1000/(now-last))+" · 25 tiles · SVG · "+(connected?"online":"offline");last=now;count=0;}requestAnimationFrame(frame);}requestAnimationFrame(frame);}

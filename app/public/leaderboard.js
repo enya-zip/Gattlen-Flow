@@ -6,7 +6,7 @@ const PLAYER_KEY = 'gattlen-flow:leaderboard-player';
 
 const words = {
   saving: 'Wird gespeichert …',
-  submit: 'Eintragen ↗',
+  submit: 'Zur Rangliste ↗',
   loading: 'Rangliste wird geladen …',
   error: 'Die Rangliste ist gerade nicht erreichbar. Versuch es später nochmal.',
   notConfigured: 'Die Rangliste ist noch nicht verbunden.',
@@ -17,7 +17,7 @@ const words = {
 };
 
 const configured = () => Boolean(LEADERBOARD.url && LEADERBOARD.key);
-const levelsText = n => n + (Number(n) === 1 ? ' Level' : ' Levels');
+const levelsText = n => n + ' Level';
 
 async function rpc(name, body) {
   const response = await fetch(LEADERBOARD.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + name, {
@@ -66,7 +66,7 @@ export function setupLeaderboard({ getRun, onContinue }) {
   function row(rank, name, levels, mine) {
     const li = document.createElement('li');
     if (mine) li.className = 'mine';
-    const r = document.createElement('span'); r.className = 'board-rank'; r.textContent = rank;
+    const r = document.createElement('span'); r.className = 'board-rank'; r.textContent = rank + '.';
     const n = document.createElement('span'); n.className = 'board-name'; n.textContent = name;
     if (mine) { const you = document.createElement('small'); you.textContent = words.you; n.append(' ', you); }
     const l = document.createElement('strong'); l.textContent = levelsText(levels);
