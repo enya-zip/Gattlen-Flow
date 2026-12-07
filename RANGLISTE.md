@@ -1,19 +1,16 @@
 # Rangliste einrichten (Supabase)
 
 Gattlen Flow nutzt dasselbe Supabase-Projekt wie Iischi Party («Ranglisten der Spiele»), aber eigene Tabellen (`gattlen_flow_…`).
-Die Rangliste speichert Name, E-Mail-Adresse und Zeit. Andere Spieler sehen nur **Platz, Name, Zeit und Züge**.
+Die Rangliste speichert Name, E-Mail-Adresse und Ergebnis. Andere Spieler sehen nur **Platz, Name, Levels und Züge**.
 E-Mail-Adressen sind nur im Supabase-Dashboard sichtbar.
 
-## Was gezählt wird
-Gewertet wird **die Zeit**: Wer ein Level am schnellsten schafft, steht zuoberst. Jedes der 12 Levels hat eine eigene Rangliste.
-- Die Uhr läuft ab dem Start des Levels und ist im Spiel oben bei «ZEIT» sichtbar.
-- Jeder Tipp zählt 10 Sekunden zur Zeit dazu (sonst wäre man mit Tipps am schnellsten).
-- Bei gleicher Zeit gewinnt, wer weniger Züge brauchte.
-- Pro E-Mail-Adresse und Level zählt nur die beste Zeit.
-- Wer die Seite mitten im Level neu lädt, bekommt für diesen Versuch keine Zeit (sonst könnte man die Uhr zurücksetzen).
-
-Nach jedem geschafften Level gibt es den Knopf «Zeit in die Rangliste eintragen». Die Ranglisten aller Levels sind
-auch oben rechts über das Pokal-Symbol erreichbar. Die Tageschallenge gibt es nicht mehr.
+## Spielprinzip und was gezählt wird
+- Eine Runde dauert **1:30 Minuten**. Die Uhr startet, sobald man auf «Spielen» drückt.
+- Nach jedem gelösten Level kommt sofort das nächste. Nach Level 12 geht es mit neu gemischten Varianten weiter, für alle gleich.
+- In der Rangliste zählt, **wer die meisten Levels schafft**. Bei Gleichstand gewinnt, wer weniger Züge brauchte.
+- Jeder Tipp zieht 10 Sekunden von der Uhr ab.
+- Pro E-Mail-Adresse zählt nur das beste Ergebnis.
+- Nach jeder Runde kann man sich über «In die Rangliste eintragen» eintragen. Die Rangliste ist auch über das Pokal-Symbol oben rechts erreichbar.
 
 ## 1. Datenbank vorbereiten (einmalig)
 1. Auf https://supabase.com das Projekt **Ranglisten der Spiele** öffnen.
@@ -30,13 +27,13 @@ sonst würde der Browser die Verbindung blockieren.
 
 ## Einträge ansehen
 Supabase → **Table Editor**:
-- `gattlen_flow_rangliste`: beste Zeit pro Spieler und Level mit Level, Platz, Name, E-Mail, Sekunden, Zügen, Tipps, Anzahl Einträge und Datum.
+- `gattlen_flow_rangliste`: bestes Ergebnis pro Spieler mit Platz, Name, E-Mail, Levels, Zügen, Tipps, Anzahl Runden und Datum.
 - `gattlen_flow_alle_spiele`: alle einzelnen Einträge. Hier lassen sich Einträge löschen
-  (z. B. bei Auskunfts- oder Löschanfragen nach Datenschutzgesetz oder bei verdächtigen Zeiten).
+  (z. B. bei Auskunfts- oder Löschanfragen nach Datenschutzgesetz oder bei verdächtigen Ergebnissen).
 
 ## Gut zu wissen
 - Pro E-Mail-Adresse sind höchstens 30 Einträge pro Stunde möglich (Spam-Schutz).
-- Die Datenbank lehnt unmögliche Werte ab (z. B. weniger als 1 Sekunde oder eine Zeit ohne die Strafzeit für Tipps).
+- Die Datenbank lehnt unmögliche Werte ab (z. B. 0 Levels, weniger Züge als Levels oder mehr als 9 Tipps).
 - Das SQL-Skript ersetzt frühere Entwürfe der Rangliste automatisch.
-- Die Zeit wird im Browser gemessen. Wer sich mit Technik auskennt, könnte trotzdem eine falsche Zeit einsenden.
-  Verdächtige Einträge (z. B. unrealistisch kurze Zeiten) vor einer Gewinnerauswahl prüfen.
+- Das Ergebnis wird im Browser gezählt. Wer sich mit Technik auskennt, könnte trotzdem ein falsches Ergebnis einsenden.
+  Verdächtige Einträge (z. B. unrealistisch viele Levels) vor einer Gewinnerauswahl prüfen.
