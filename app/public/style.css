@@ -41,3 +41,16 @@
 .board-message{font-size:13px;color:var(--muted);margin:12px 0 0}
 #board-again{margin-bottom:0}
 @media(max-width:760px){.board-score strong{font-size:36px}.board-list li{grid-template-columns:26px 1fr auto auto;gap:8px;padding:10px 4px;font-size:13px}.resultstats{gap:26px}}
+
+/* Startbildschirm mit Anleitung */
+.intro-dialog{max-height:calc(100dvh - 24px);overflow:auto;text-align:left}
+.intro-dialog .dialogkicker,.intro-dialog h2{text-align:center;display:block}
+.intro-dialog h2{font-size:34px;margin:10px 0 18px}
+.intro-art{margin:-6px -6px 18px;border-radius:18px;overflow:hidden;height:130px;background:#c4dcec}
+.intro-art img{width:100%;height:100%;object-fit:cover;object-position:center 65%;display:block}
+.intro-dialog .helprules p{margin:0 0 12px;color:var(--muted)}
+.intro-dialog .helprules strong{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.intro-clock{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:14px;padding:12px 14px;margin:16px 0 20px;font-size:12px;line-height:1.5;color:var(--ink)}
+.intro-clock>span:first-child{font-size:18px;line-height:1}
+.playbutton{font-size:18px;min-height:60px;letter-spacing:.6px}
+@media(max-width:760px){.intro-dialog h2{font-size:29px}.intro-art{height:105px}}

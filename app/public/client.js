@@ -26,7 +26,7 @@ let unlocked=read("unlocked",1);
 // Zeitmessung für die Rangliste. Die Uhr startet nur bei einem frisch gestarteten Level (0 Züge),
 // damit ein Neuladen mitten im Level die Zeit nicht zurücksetzt. Jeder Tipp kostet 10 Sekunden.
 const HINT_PENALTY=10000;
-let round=0,timer={key:"",start:0,ms:null},lastRun=null,clockFrame=0;
+let started=false,round=0,timer={key:"",start:0,ms:null},lastRun=null,clockFrame=0;
 function tickClock(){cancelAnimationFrame(clockFrame);const ms=timer.ms??(timer.key?performance.now()-timer.start+(view?.hints||0)*HINT_PENALTY:null);$("time").textContent=ms==null?"–":formatTime(ms);if(timer.key&&timer.ms==null)clockFrame=requestAnimationFrame(()=>setTimeout(tickClock,90));}
 let records=read("records",{}),settings=read("settings",{sound:false,reduced:false,contrast:false,large:false}),wantInitial=params.has("challenge");
 const images={solar:"solar",house:"house",pump:"pump",fan:"fan",battery:"battery",tree:"tree"};
@@ -42,7 +42,7 @@ for(const [el,key]of[["reduced","reduced"],["contrast","contrast"],["large-text"
 function notify(text){$("toast").textContent=text;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2400);}
 function showDialog(id){const d=$(id);if(!d.open)d.showModal();}
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
+document.querySelectorAll("dialog:not(#intro-dialog)").forEach(d=>d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
 $("help").onclick=()=>showDialog("help-dialog");
 function send(msg){if(socket?.readyState===WebSocket.OPEN){socket.send(JSON.stringify(msg));return true;}notify("Die Verbindung wird wiederhergestellt.");return false;}
 function action(a){if(!connected||!view?.yourTurn)return;send({type:"action",action:a});}
@@ -73,7 +73,7 @@ function recordKey(v){return v.mode+":"+v.level+":"+v.seed;}
 function rotateCell(i){if(!connected||!view?.yourTurn||view.won)return;selectedCell=i;const t=view.board[i];if(t.locked)return notify(strings.fixed);sfx("click");if(navigator.vibrate&&!settings.reduced)navigator.vibrate(8);action({type:"rotate",cell:i});}
 function render(msg){
  const v=view,roundKey=round+":"+recordKey(v);
- if(!v.won&&timer.key!==roundKey&&v.moves===0){timer={key:roundKey,start:performance.now(),ms:null};}
+ if(started&&!v.won&&timer.key!==roundKey&&v.moves===0){timer={key:roundKey,start:performance.now(),ms:null};}
  if(v.won&&timer.key===roundKey&&timer.ms==null){timer.ms=Math.round(performance.now()-timer.start)+v.hints*HINT_PENALTY;if(v.seed===1)lastRun={id:roundKey+":"+timer.ms,level:v.level,timeMs:Math.max(1000,timer.ms),moves:v.moves,hints:v.hints};}
  tickClock();unlocked=Math.max(unlocked,v.unlocked);save("unlocked",unlocked);$("loading").hidden=true;
  const oldFocus=document.activeElement?.dataset?.cell;const fragment=document.createDocumentFragment();
@@ -117,4 +117,8 @@ document.addEventListener("keydown",e=>{if(e.code==="Escape")return;if(e.code===
 if(params.get("debug")==="1"){const el=$("debug");el.hidden=false;let last=performance.now(),count=0;function frame(now){count++;if(now-last>=1000){el.textContent="FPS "+Math.round(count*1000/(now-last))+" · 25 tiles · SVG · "+(connected?"online":"offline");last=now;count=0;}requestAnimationFrame(frame);}requestAnimationFrame(frame);}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)music.pause();else if(settings.sound)music.play().catch(()=>{});});
 setupLeaderboard({getRun:()=>lastRun,getLevel:()=>view?.level||1,onContinue:()=>{if(view?.won)$("next").click();}});
+// Startbildschirm: zuerst die Anleitung, das Spiel (und die Uhr) beginnt erst mit «Spielen».
+$("intro-dialog").addEventListener("cancel",e=>e.preventDefault());
+$("play").onclick=()=>{started=true;$("intro-dialog").close();if(settings.sound)music.play().catch(()=>{});if(view?.initialized&&lastMessage)render(lastMessage);if(matchMedia("(max-width:760px)").matches)document.querySelector(".gamepanel").scrollIntoView({behavior:settings.reduced?"auto":"smooth",block:"start"});};
+showDialog("intro-dialog");
 connect();
