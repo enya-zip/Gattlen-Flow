@@ -54,3 +54,7 @@
 .intro-clock>span:first-child{font-size:18px;line-height:1}
 .playbutton{font-size:18px;min-height:60px;letter-spacing:.6px}
 @media(max-width:760px){.intro-dialog h2{font-size:29px}.intro-art{height:105px}}
+
+/* Rangliste: nur Platz, Name und Levels */
+.board-list li{grid-template-columns:30px 1fr auto}
+@media(max-width:760px){.board-list li{grid-template-columns:26px 1fr auto}}

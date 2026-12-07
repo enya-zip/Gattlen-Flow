@@ -18,7 +18,6 @@ const words = {
 
 const configured = () => Boolean(LEADERBOARD.url && LEADERBOARD.key);
 const levelsText = n => n + (Number(n) === 1 ? ' Level' : ' Levels');
-const movesText = n => n + (Number(n) === 1 ? ' Zug' : ' Züge');
 
 async function rpc(name, body) {
   const response = await fetch(LEADERBOARD.url.replace(/\/+$/, '') + '/rest/v1/rpc/' + name, {
@@ -64,15 +63,14 @@ export function setupLeaderboard({ getRun, onContinue }) {
     message.textContent = key ? words[key] : '';
     message.hidden = !key;
   }
-  function row(rank, name, levels, moves, mine) {
+  function row(rank, name, levels, mine) {
     const li = document.createElement('li');
     if (mine) li.className = 'mine';
     const r = document.createElement('span'); r.className = 'board-rank'; r.textContent = rank;
     const n = document.createElement('span'); n.className = 'board-name'; n.textContent = name;
     if (mine) { const you = document.createElement('small'); you.textContent = words.you; n.append(' ', you); }
-    const m = document.createElement('span'); m.className = 'board-moves'; m.textContent = movesText(moves);
     const l = document.createElement('strong'); l.textContent = levelsText(levels);
-    li.append(r, n, m, l);
+    li.append(r, n, l);
     return li;
   }
 
@@ -88,11 +86,11 @@ export function setupLeaderboard({ getRun, onContinue }) {
       for (const entry of rows) {
         const mine = Boolean(lastResult) && !marked && Number(entry.rank) === lastResult.rank && entry.name === lastResult.name;
         if (mine) marked = true;
-        list.append(row(entry.rank, entry.name, entry.levels, entry.moves, mine));
+        list.append(row(entry.rank, entry.name, entry.levels, mine));
       }
       if (lastResult && !marked) {
         const gap = document.createElement('li'); gap.className = 'board-gap'; gap.textContent = '…';
-        list.append(gap, row(lastResult.rank, lastResult.name, lastResult.levels, lastResult.moves, true));
+        list.append(gap, row(lastResult.rank, lastResult.name, lastResult.levels, true));
       }
       if (lastResult) {
         $('board-rank').textContent = words.yourRank.replace('{rank}', lastResult.rank).replace('{total}', lastResult.total);
@@ -112,7 +110,7 @@ export function setupLeaderboard({ getRun, onContinue }) {
     $('board-score-box').hidden = !fresh;
     if (fresh) {
       $('board-score').textContent = levelsText(run.levels);
-      $('board-score-moves').textContent = movesText(run.moves) + (run.hints ? ' · ' + run.hints + (run.hints === 1 ? ' Tipp' : ' Tipps') : '');
+      $('board-score-moves').textContent = 'in 1:30 Minuten';
     }
     if (!$('board-name').value) $('board-name').value = saved.name || '';
     if (!$('board-email').value) $('board-email').value = saved.email || '';
